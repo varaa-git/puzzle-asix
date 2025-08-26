@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Puzzle Game</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+        }
+
+        .btn {
+            background-color: #4CAF50; /* Green */
+            border: none;
+            color: white;
+            padding: 15px 32px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 4px 2px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .btn:hover {
+            background-color: #45a049;
+        }
+
+        .puzzle-piece {
+            width: 100px;
+            height: 100px;
+            border: 1px solid #ccc;
+            display: inline-block;
+            margin: 2px;
+            text-align: center;
+            line-height: 100px;
+            font-size: 24px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .puzzle-piece:hover {
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-800">
+    <div class="container mx-auto p-4">
+        <header class="text-center">
+            <h1 class="text-4xl font-bold">Puzzle Game</h1>
+            <nav class="mt-4">
+                <button id="btn-home" class="btn">Home</button>
+                <button id="btn-leaderboard" class="btn">Leaderboard</button>
+                <button id="btn-profile" class="btn">Profile</button>
+            </nav>
+        </header>
+        <main id="game-area" class="mt-8">
+            <!-- Game content will be injected here -->
+        </main>
+        <footer class="text-center mt-8">
+            <p>&copy; 2023 Puzzle Game. All rights reserved.</p>
+        </footer>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const gameArea = document.getElementById('game-area');
+
+            // Function to initialize the game
+            function initGame() {
+                gameArea.innerHTML = `
+                    <h2 class="text-2xl">Pilih Mode Permainan</h2>
+                    <button id="classic-puzzle" class="btn">Puzzle Klasik</button>
+                    <button id="image-puzzle" class="btn">Puzzle Gambar</button>
+                    <button id="logic-puzzle" class="btn">Puzzle Logika</button>
+                    <button id="word-puzzle" class="btn">Puzzle Kata</button>
+                `;
+
+                document.getElementById('classic-puzzle').addEventListener('click', startClassicPuzzle);
+                // Add event listeners for other buttons...
+            }
+
+            // Function to start classic puzzle
+            function startClassicPuzzle() {
+                gameArea.innerHTML = '<h2 class="text-2xl">Puzzle Klasik</h2>';
+                // Logic for classic puzzle goes here...
+                createClassicPuzzle();
+            }
+
+            // Function to create a classic puzzle
+            function createClassicPuzzle() {
+                const pieces = Array.from({ length: 16 }, (_, i) => i + 1);
+                pieces[15] = ''; // Empty space
+                shuffleArray(pieces);
+                const puzzleContainer = document.createElement('div');
+                puzzleContainer.className = 'grid grid-cols-4 gap-2';
+                pieces.forEach(piece => {
+                    const pieceElement = document.createElement('div');
+                    pieceElement.className = 'puzzle-piece';
+                    pieceElement.textContent = piece;
+                    pieceElement.addEventListener('click', () => movePiece(pieceElement, pieces));
+                    puzzleContainer.appendChild(pieceElement);
+                });
+                gameArea.appendChild(puzzleContainer);
+            }
+
+            // Function to shuffle array
+            function shuffleArray(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+            }
+
+            // Function to move puzzle piece
+            function movePiece(pieceElement, pieces) {
+                const index = Array.from(pieceElement.parentNode.children).indexOf(pieceElement);
+                const emptyIndex = pieces.indexOf('');
+                if (isAdjacent(index, emptyIndex)) {
+                    pieces[emptyIndex] = pieceElement.textContent;
+                    pieces[index] = '';
+                    updatePuzzle(pieces);
+                }
+            }
+
+            // Function to check if two indices are adjacent
+            function isAdjacent(index1, index2) {
+                const row1 = Math.floor(index1 / 4);
+                const col1 = index1 % 4;
+                const row2 = Math.floor(index2 / 4);
+                const col2 = index2 % 4;
+                return (Math.abs(row1 - row2) + Math.abs(col1 - col2) === 1);
+            }
+
+            // Function to update puzzle display
+            function updatePuzzle(pieces) {
+                const puzzlePieces = document.querySelectorAll('.puzzle-piece');
+                pieces.forEach((piece, index) => {
+                    puzzlePieces[index].textContent = piece;
+                });
+            }
+
+            // Initialize the game on page load
+            initGame();
+        });
+    </script>
+</body>
+</html>
